@@ -8,6 +8,8 @@ import net.hwyz.iov.cloud.framework.common.constant.ServiceNameConstants;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
@@ -49,5 +51,17 @@ public interface OrgDealershipService {
                                        @RequestParam(required = false) String countyCode,
                                        @RequestParam(required = false) String requestLon,
                                        @RequestParam(required = false) String requestLat);
+
+    /**
+     * 批量按门店代码获取门店基础资料（EDD-ORG-DSN-CR-005）
+     * <p>
+     * 仅返回 row_valid=1 的记录；缺失的门店代码表示不存在或已逻辑删除，不返回。
+     * 调用失败时降级返回 null（上游故障/结果未知），调用方不得解释为“无门店”。
+     *
+     * @param codes 门店代码列表（单次上限 200）
+     * @return 门店基础资料列表，无匹配为空列表
+     */
+    @PostMapping("/batch")
+    List<DealershipExService> getDealershipsByCodes(@RequestBody List<String> codes);
 
 }

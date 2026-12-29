@@ -79,114 +79,48 @@
         </foreach>
     </insert>
 
-    <!-- 更新 -->
+    <!-- 更新（按提交内容覆盖可编辑字段，支持清空可选字段，不覆盖 code/create 审计字段） -->
     <update id="updatePo" parameterType="net.hwyz.iov.cloud.edd.org.service.infrastructure.persistence.po.DealershipPo">
         UPDATE tb_dealership t SET
-        <if test="code != null and code != ''">
-            t.code = #{code},
-        </if>
-        <if test="name != null and name != ''">
-            t.name = #{name},
-        </if>
-        <if test="shortName != null and shortName != ''">
-            t.short_name = #{shortName},
-        </if>
-        <if test="engName != null and engName != ''">
-            t.eng_name = #{engName},
-        </if>
-        <if test="formerName != null and formerName != ''">
-            t.former_name = #{formerName},
-        </if>
-        <if test="storeFormat != null">
-            t.store_format = #{storeFormat},
-        </if>
-        <if test="serviceType != null and serviceType != ''">
-            t.service_type = #{serviceType},
-        </if>
-        <if test="registeredCapital != null">
-            t.registered_capital = #{registeredCapital},
-        </if>
-        <if test="showroomArea != null and showroomArea != ''">
-            t.showroom_area = #{showroomArea},
-        </if>
-        <if test="groundArea != null and groundArea != ''">
-            t.ground_area = #{groundArea},
-        </if>
-        <if test="businessScope != null and businessScope != ''">
-            t.business_scope = #{businessScope},
-        </if>
-        <if test="businessHours != null and businessHours != ''">
-            t.business_hours = #{businessHours},
-        </if>
-        <if test="address != null and address != ''">
-            t.address = #{address},
-        </if>
-        <if test="lon != null and lon != ''">
-            t.lon = #{lon},
-        </if>
-        <if test="lat != null and lat != ''">
-            t.lat = #{lat},
-        </if>
-        <if test="regionCode != null and regionCode != ''">
-            t.region_code = #{regionCode},
-        </if>
-        <if test="areaCode != null and areaCode != ''">
-            t.area_code = #{areaCode},
-        </if>
-        <if test="orgCode != null and orgCode != ''">
-            t.org_code = #{orgCode},
-        </if>
-        <if test="provinceCode != null and provinceCode != ''">
-            t.province_code = #{provinceCode},
-        </if>
-        <if test="cityCode != null and cityCode != ''">
-            t.city_code = #{cityCode},
-        </if>
-        <if test="countyCode != null and countyCode != ''">
-            t.county_code = #{countyCode},
-        </if>
-        <if test="fax != null and fax != ''">
-            t.fax = #{fax},
-        </if>
-        <if test="tel != null and tel != ''">
-            t.tel = #{tel},
-        </if>
-        <if test="mobile != null and mobile != ''">
-            t.mobile = #{mobile},
-        </if>
-        <if test="zipcode != null and zipcode != ''">
-            t.zipcode = #{zipcode},
-        </if>
-        <if test="email != null and email != ''">
-            t.email = #{email},
-        </if>
-        <if test="serviceTel != null and serviceTel != ''">
-            t.service_tel = #{serviceTel},
-        </if>
-        <if test="legalPerson != null and legalPerson != ''">
-            t.legal_person = #{legalPerson},
-        </if>
-        <if test="manager != null and manager != ''">
-            t.manager = #{manager},
-        </if>
-        <if test="state != null and state != ''">
-            t.state = #{state},
-        </if>
-        <if test="enable != null">
-            t.enable = #{enable},
-        </if>
-        <if test="sort != null">
-            t.sort = #{sort},
-        </if>
-        <if test="description != null and description != ''">
-            t.description = #{description},
-        </if>
+        t.name = #{name},
+        t.short_name = #{shortName},
+        t.eng_name = #{engName},
+        t.former_name = #{formerName},
+        t.store_format = #{storeFormat},
+        t.service_type = #{serviceType},
+        t.registered_capital = #{registeredCapital},
+        t.showroom_area = #{showroomArea},
+        t.ground_area = #{groundArea},
+        t.business_scope = #{businessScope},
+        t.business_hours = #{businessHours},
+        t.address = #{address},
+        t.lon = #{lon},
+        t.lat = #{lat},
+        t.region_code = #{regionCode},
+        t.area_code = #{areaCode},
+        t.org_code = #{orgCode},
+        t.province_code = #{provinceCode},
+        t.city_code = #{cityCode},
+        t.county_code = #{countyCode},
+        t.fax = #{fax},
+        t.tel = #{tel},
+        t.mobile = #{mobile},
+        t.zipcode = #{zipcode},
+        t.email = #{email},
+        t.service_tel = #{serviceTel},
+        t.legal_person = #{legalPerson},
+        t.manager = #{manager},
+        t.state = #{state},
+        t.enable = #{enable},
+        t.sort = #{sort},
+        t.description = #{description},
         <if test="modifyBy != null">
             t.modify_by = #{modifyBy},
         </if>
         t.row_version = t.row_version + 1,
         t.modify_time = now()
-        WHERE id = #{id}
+        WHERE t.id = #{id}
+        AND t.row_valid = 1
     </update>
 
     <!-- 逻辑删除 -->
@@ -196,6 +130,19 @@
         t.modify_time = now(),
         t.row_valid = 0
         WHERE t.id = #{value}
+    </update>
+
+    <!-- 批量逻辑删除（仅有效记录生效，EDD-ORG-DSN-CR-005） -->
+    <update id="batchLogicalDeletePo" parameterType="Long">
+        UPDATE tb_dealership t SET
+        t.row_valid = 0,
+        t.row_version = t.row_version + 1,
+        t.modify_time = now()
+        WHERE t.id IN
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND t.row_valid = 1
     </update>
 
     <!-- 物理删除 -->
@@ -379,6 +326,12 @@
         <if test="countyCode != null and countyCode != ''">
             AND t.county_code = #{countyCode}
         </if>
+        <if test="state != null and state != ''">
+            AND t.state = #{state}
+        </if>
+        <if test="enable != null">
+            AND t.enable = #{enable}
+        </if>
         <if test="beginTime != null">
             and date_format(t.create_time,'%Y%m%d') &gt;= date_format(#{beginTime},'%Y%m%d')
         </if>
@@ -398,6 +351,28 @@
         WHERE t.row_valid = 1
         AND t.code = #{code}
         LIMIT 1
+    </select>
+
+    <!-- 统计门店代码占用数（包含逻辑删除记录） -->
+    <select id="countByCodeIncludingInvalid" resultType="int">
+        SELECT COUNT(*)
+        FROM tb_dealership t
+        WHERE t.code = #{code}
+        <if test="excludeId != null">
+            AND t.id != #{excludeId}
+        </if>
+    </select>
+
+    <!-- 按门店代码批量查询有效门店 -->
+    <select id="selectPoByCodes" resultMap="baseResultMap">
+        SELECT <include refid="baseColumnList"/>
+        FROM tb_dealership t
+        WHERE t.row_valid = 1
+        AND t.code IN
+        <foreach collection="codes" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+        ORDER BY t.sort ASC, t.id DESC
     </select>
 
     <!-- 根据Map对象统计记录数 -->

@@ -10,6 +10,8 @@ import net.hwyz.iov.cloud.edd.org.service.adapter.web.assembler.DealershipExServ
 import net.hwyz.iov.cloud.edd.org.service.infrastructure.persistence.po.DealershipPo;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,6 +41,36 @@ public class ServiceDealershipController {
         log.info("根据门店代码[{}]获取门店信息", dealershipCode);
         DealershipPo dealershipPo = dealershipAppService.getDealershipByCode(dealershipCode);
         return DealershipExServiceAssembler.INSTANCE.fromPo(dealershipPo);
+    }
+
+    /**
+     * 批量按门店代码获取门店基础资料（EDD-ORG-DSN-CR-005）
+     * <p>
+     * 仅返回 row_valid=1 的记录；缺失的门店代码（不存在或已逻辑删除）不返回。
+     *
+     * @param codes 门店代码列表
+     * @return 门店基础资料列表
+     */
+    @PostMapping("/batch")
+    public List<DealershipExService> getDealershipsByCodes(@RequestBody(required = false) List<String> codes) {
+        log.info("批量按门店代码获取门店信息，数量[{}]", codes == null ? 0 : codes.size());
+        List<DealershipPo> poList = dealershipAppService.getDealershipsByCodes(codes);
+        if (poList == null || poList.isEmpty()) {
+            return List.of();
+        }
+        return poList.stream()
+                .map(DealershipExServiceAssembler.INSTANCE::fromPo)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
+     * 批量按门店代码获取门店基础资料（方法名别名）
+     *
+     * @param codes 门店代码列表
+     * @return 门店基础资料列表
+     */
+    public List<DealershipExService> batch(List<String> codes) {
+        return getDealershipsByCodes(codes);
     }
 
     /**

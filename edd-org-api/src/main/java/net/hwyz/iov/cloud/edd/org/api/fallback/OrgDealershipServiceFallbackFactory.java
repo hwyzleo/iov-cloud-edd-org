@@ -8,6 +8,7 @@ import net.hwyz.iov.cloud.edd.org.api.service.OrgDealershipService;
 import org.springframework.cloud.openfeign.FallbackFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
 import java.util.List;
 
 /**
@@ -34,6 +35,13 @@ public class OrgDealershipServiceFallbackFactory implements FallbackFactory<OrgD
                                                       String requestLat) {
                 log.error("门店服务通用门店列表查询调用失败，服务类型[{}]，省[{}]，市[{}]，区[{}]，经度[{}]，纬度[{}]",
                         serviceType, provinceCode, cityCode, countyCode, requestLon, requestLat, throwable);
+                return null;
+            }
+
+            @Override
+            public List<DealershipExService> getDealershipsByCodes(List<String> codes) {
+                int codeCount = codes == null ? 0 : new HashSet<>(codes).size();
+                log.error("门店服务批量按门店代码获取门店信息调用失败，门店代码数量[{}]", codeCount, throwable);
                 return null;
             }
         };
