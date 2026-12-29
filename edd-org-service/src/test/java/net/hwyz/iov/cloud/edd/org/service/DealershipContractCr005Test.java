@@ -83,6 +83,9 @@ class DealershipContractCr005Test {
         assertThat(excelFields.stream().map(f -> f.getAnnotation(Excel.class).name()).collect(Collectors.toList()))
                 .containsExactlyElementsOf(EXCEL_HEADERS);
         assertThat(DealershipMpt.class.getDeclaredField("id").isAnnotationPresent(Excel.class)).isFalse();
+        java.lang.reflect.Field modifyTime = DealershipMpt.class.getDeclaredField("modifyTime");
+        assertThat(modifyTime.getType()).isEqualTo(Date.class);
+        assertThat(modifyTime.isAnnotationPresent(Excel.class)).isFalse();
     }
 
     @Test

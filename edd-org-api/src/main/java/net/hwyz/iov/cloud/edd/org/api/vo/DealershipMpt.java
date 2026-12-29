@@ -279,4 +279,9 @@ public class DealershipMpt extends BaseRequest {
     @Excel(name = "创建时间", sort = 34, dateFormat = "yyyy-MM-dd HH:mm:ss", width = 20, prompt = "系统生成，只读；导入忽略")
     private Date createTime;
 
+    /**
+     * 修改时间（只读，不导出/不导入）
+     */
+    private Date modifyTime;
+
 }

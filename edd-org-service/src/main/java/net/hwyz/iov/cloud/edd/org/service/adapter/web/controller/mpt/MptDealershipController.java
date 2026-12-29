@@ -88,6 +88,8 @@ public class MptDealershipController extends BaseController {
     @PostMapping("/export")
     public void export(HttpServletResponse response, DealershipMpt dealership) {
         log.info("管理后台用户[{}]导出门店信息", SecurityUtils.getUsername());
+        // 与列表同口径校验，非法筛选值拒绝导出，避免退化为全量导出
+        DealershipAppService.validateListFilterValues(dealership.getServiceType(), dealership.getState());
         List<DealershipPo> dealershipPoList = searchDealerships(dealership);
         List<DealershipMpt> dealershipMptList = PageUtil.convert(dealershipPoList,
                 DealershipMptAssembler.INSTANCE::fromPo);

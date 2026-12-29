@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
@@ -134,6 +135,25 @@ class MptDealershipExcelCr005Test {
             assertThat(sheet.getPhysicalNumberOfRows()).isEqualTo(1);
             assertThat(headers(sheet)).containsExactlyElementsOf(HEADERS);
         }
+    }
+
+    @Test
+    @DisplayName("导出：非法 serviceType/state 筛选值拒绝且不执行全量导出")
+    void exportRejectsInvalidFilters() {
+        DealershipAppService mockAppService = mock(DealershipAppService.class);
+        MptDealershipController exportController = new MptDealershipController(mock(OrgAppService.class), mockAppService);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        assertThatThrownBy(() -> exportController.export(response,
+                DealershipMpt.builder().serviceType("X").build()))
+                .isInstanceOf(net.hwyz.iov.cloud.edd.org.service.domain.exception.BusinessException.class)
+                .hasMessageContaining("服务类型筛选值非法，仅支持 S/D/A");
+        assertThatThrownBy(() -> exportController.export(response,
+                DealershipMpt.builder().state("9").build()))
+                .isInstanceOf(net.hwyz.iov.cloud.edd.org.service.domain.exception.BusinessException.class)
+                .hasMessageContaining("门店状态筛选值非法，仅支持 0-5");
+        org.mockito.Mockito.verifyNoInteractions(mockAppService);
+        assertThat(response.getContentAsByteArray()).isEmpty();
     }
 
     @Test

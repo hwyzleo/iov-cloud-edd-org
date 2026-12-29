@@ -193,10 +193,12 @@ class MptDealershipCr005ControllerTest {
                 .address("地址").lon("121.1").lat("31.2").regionCode("R1").areaCode("A1").orgCode("ORG1")
                 .provinceCode("310000").cityCode("310100").countyCode("310105").fax("f").tel("t").mobile("m")
                 .zipcode("200000").email("a@b.com").serviceTel("s").legalPerson("法").manager("经")
-                .state("0").enable(false).sort(9).description("备注").rowValid(true).build();
+                .state("0").enable(false).sort(9).description("备注")
+                .modifyTime(new Date(2000L)).rowValid(true).build();
         when(dealershipAppService.getDealershipById(1L)).thenReturn(po);
         DealershipMpt result = controller.getInfo(1L).getData();
         assertThat(result.getShortName()).isEqualTo("简称");
+        assertThat(result.getModifyTime()).isEqualTo(new Date(2000L));
         assertThat(result.getStoreFormat()).isEqualTo((short) 2);
         assertThat(result.getRegisteredCapital()).isEqualByComparingTo("10.50");
         assertThat(result.getState()).isEqualTo("0");
